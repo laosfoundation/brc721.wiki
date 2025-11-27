@@ -1,7 +1,3 @@
-# REST API
-
-_Define how external systems interact with the running daemon._
-
 ## Overview
 - The REST service starts automatically whenever you run the main process (e.g., `cargo run` with no subcommands). It shares the same lifecycle as the block scanner, so shutting down the binary also stops the API.
 - By default the server binds to `127.0.0.1:8083`. Override it with `--api-listen <host:port>` or by setting `BRC721_API_LISTEN`. Bind only to trusted interfaces unless you have a reverse proxy or firewall in front of it.
