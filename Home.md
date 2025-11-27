@@ -2,19 +2,6 @@
 
 Welcome! This wiki focuses on the handful of docs you need most often when running the `brc721` daemon: how to boot it, how to configure it, how to drive wallets, and how to call the REST API.
 
-## What's Here
-
-- [Getting Started](Getting-Started.md) - the short path to a working regtest or Docker setup.
-- [Configuration](Configuration.md) - every CLI flag, environment variable, and data-directory detail.
-- [Wallet Guide](Wallet-Guide.md) - how mnemonics, encrypted keys, and Bitcoin Core's watch-only wallet fit together.
-- [REST API](REST-API.md) - the HTTP surface for health, sync state, and registered collections.
-
-## Quick Entry Points
-
-1. **Spin it up:** follow [Getting Started](Getting-Started.md) to run the scanner + API in minutes.
-2. **Tune it:** use [Configuration](Configuration.md) when you need custom data dirs, logging, or security notes.
-3. **Automate it:** pair [Wallet Guide](Wallet-Guide.md) with [REST API](REST-API.md) to build higher-level tooling.
-
 ## Project Status
 
 - Experimental software; expect occasional breaking changes.
