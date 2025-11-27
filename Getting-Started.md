@@ -1,6 +1,6 @@
 # Getting Started
 
-The quickest path to a running `brc721` instance is a local regtest setup. This page keeps the steps short; see the other wiki pages when you need extra knobs or background.
+This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Regtest/testnet workflows are still possible, but the focus here is operating the daemon with a real node.
 
 ## Prerequisites
 
@@ -11,55 +11,65 @@ The quickest path to a running `brc721` instance is a local regtest setup. This 
   - Docker + Docker Compose to run the bundled containers.
 - `curl` for quick REST checks (optional but handy).
 
-## Native Quickstart (Regtest)
+## Native Quickstart (Mainnet)
 
 1. **Clone and enter the repo**
    ```bash
    git clone https://github.com/<org>/brc721.git
    cd brc721
    ```
-2. **Start a regtest bitcoind**
-   ```bash
-   bitcoind -regtest -daemon \
-     -server=1 -txindex=1 \
-     -rpcuser=dev -rpcpassword=dev \
-     -rpcport=18443 -rpcallowip=127.0.0.1
-   bitcoin-cli -regtest -rpcuser=dev -rpcpassword=dev -rpcport=18443 createwallet default
-   bitcoin-cli -regtest -rpcuser=dev -rpcpassword=dev -rpcport=18443 -generate 101
-   ```
-3. **Create a basic dotenv file**
+2. **Ensure Bitcoin Core mainnet is running**
+   - If you already operate a node, make sure RPC is reachable and has `-txindex=1` enabled.
+   - To start a fresh local node:
+     ```bash
+     bitcoind -daemon \
+       -server=1 -txindex=1 \
+       -rpcbind=127.0.0.1 -rpcallowip=127.0.0.1 \
+       -rpcuser=brc721 -rpcpassword=change-me
+     ```
+     Wait for it to sync (or connect to a trusted remote node over LAN/VPN).
+3. **Create a `.env.mainnet` with RPC details**
    ```env
-   # .env.regtest
-   BITCOIN_RPC_URL=http://127.0.0.1:18443
-   BITCOIN_RPC_USER=dev
-   BITCOIN_RPC_PASS=dev
-   BRC721_START_BLOCK=0
+   BITCOIN_RPC_URL=http://127.0.0.1:8332
+   BITCOIN_RPC_USER=brc721
+   BITCOIN_RPC_PASS=change-me
+   # Optional overrides:
+   # BRC721_START_BLOCK=923580
+   # BRC721_LOG_FILE=/var/log/brc721/mainnet.log
    ```
 4. **Run the daemon**
    ```bash
-   DOTENV_PATH=.env.regtest cargo run -- serve
+   DOTENV_PATH=.env.mainnet cargo run --release -- serve
    ```
 5. **Verify it works**
    ```bash
    curl -s http://127.0.0.1:8083/health
+   curl -s http://127.0.0.1:8083/state
    ```
 
-That's enough to begin experimenting. When you need wallet commands, run `cargo run -- wallet <subcommand>` with the same `DOTENV_PATH`.
+Use the same `DOTENV_PATH` for wallet commands, for example `cargo run -- wallet balance`.
 
-## Docker Quickstart
+## Docker Quickstart (Mainnet)
 
-1. **Spin up bitcoind only (for use with local Cargo):**
-   ```bash
-   docker compose -f docker-compose.testing.yml up -d bitcoind-regtest
-   ```
-   RPC is exposed on `127.0.0.1:18443` with user/pass `dev`. Reuse the dotenv file from the native flow and run `cargo run -- serve`.
-
-2. **Full stack (bitcoind + brc721 inside containers):**
+1. **Configure credentials**
+   - Edit `docker-compose.yml` and set `-rpcuser`/`-rpcpassword` in the `bitcoin-mainnet` service to the values you want.
+   - Optionally export matching env vars so the `app` service inherits them:
+     ```bash
+     export BITCOIN_RPC_USER=brc721
+     export BITCOIN_RPC_PASS=change-me
+     ```
+2. **Start the stack**
    ```bash
    docker compose up -d
    docker compose logs -f app
    ```
-   The REST API listens on `127.0.0.1:8083`. Stop everything with `docker compose down`.
+   - `bitcoin-mainnet` syncs the chain and exposes RPC to the `app` container.
+   - `app` runs `brc721` and publishes the REST API on `127.0.0.1:8083`.
+3. **Stop it later**
+   ```bash
+   docker compose down
+   ```
+   Add `-v` if you also want to delete the bitcoind data volume (be careful on mainnet).
 
 ## Next Steps
 
