@@ -15,7 +15,7 @@ This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Re
 
 1. **Clone and enter the repo**
    ```bash
-   git clone https://github.com/<org>/brc721.git
+   git clone https://github.com/laosfoundation/brc721.git
    cd brc721
    ```
 2. **Ensure Bitcoin Core mainnet is running**
