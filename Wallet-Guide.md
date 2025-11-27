@@ -40,7 +40,7 @@ _This guide explains how to use the embedded wallet, where your data lives, and 
 ## Security Considerations
 - Store the mnemonic offline and never inside the repository. Anyone with the words and your passphrase can control the wallet.
 - Choose a strong, unique passphrase. Avoid passing it on the command line when sharing shells or logs; rely on the interactive prompt where possible.
-- Restrict access to `.brc721/<network>/` so other users on the machine cannot read `master-key.age`.
+- Lock down the entire `.brc721/<network>/` directory (e.g., `chmod 700 .brc721`) so no other account on the machine can inspect `wallet.sqlite`, `master-key.age`, or any related backups.
 - Keep your Bitcoin Core RPC endpoint private (bind to localhost or use a firewall) and guard `rpcuser/rpcpassword` or cookie files carefully.
 - Do not copy `wallet.sqlite` between machines while both wallets are active; address indexes could diverge and cause missing funds or duplicate addresses.
 

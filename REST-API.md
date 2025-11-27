@@ -3,27 +3,85 @@
 _Define how external systems interact with the running daemon._
 
 ## Overview
-- Placeholder for describing the Axum router, binding address, and uptime metrics.
+- The REST service starts automatically whenever you run the main process (e.g., `cargo run` with no subcommands). It shares the same lifecycle as the block scanner, so shutting down the binary also stops the API.
+- By default the server binds to `127.0.0.1:8083`. Override it with `--api-listen <host:port>` or by setting `BRC721_API_LISTEN`. Bind only to trusted interfaces unless you have a reverse proxy or firewall in front of it.
+- The API is implemented with [Axum](https://docs.rs/axum) and currently exposes read-only endpoints for node health, sync progress, and registered collections.
 
 ## Authentication
-- Section for explaining optional `BRC721_API_TOKEN`, accepted headers, and best practices.
+- There is no built-in authentication yet. The `BRC721_API_TOKEN` environment variable is reserved for a future release but is not enforced in the current build.
+- Until token support lands, restrict access by:
+  - Binding to `127.0.0.1` (default) and tunneling through SSH, Tailscale, or a reverse proxy.
+  - Placing the service behind an HTTPS gateway that enforces its own authentication layer.
+  - Avoiding public exposure of the port entirely.
 
 ## Endpoints
+
 ### `GET /health`
-- Slot for status payload structure and sample output.
+- Returns a plain status payload so you can wire the service into probes.
+- Response `200 OK`:
+  ```json
+  {
+    "status": "ok",
+    "uptime_secs": 42
+  }
+  ```
+  `uptime_secs` counts seconds since the REST process started.
+
 ### `GET /state`
-- Placeholder for discussing `last.height` / `last.hash`.
+- Reports the latest block the scanner persisted. If no blocks have been processed yet, `last` is `null`.
+- Response `200 OK`:
+  ```json
+  {
+    "last": {
+      "height": 923580,
+      "hash": "0000000000000000000example"
+    }
+  }
+  ```
+
 ### `GET /collections`
-- Mention pagination plans (currently full list) and response shape.
+- Lists every known collection. There is no pagination yet; the endpoint returns the full list sorted by insertion order.
+- Response `200 OK`:
+  ```json
+  {
+    "collections": [
+      {
+        "id": "850123:0",
+        "evmCollectionAddress": "0x1234abcd00000000000000000000000000000000",
+        "rebaseable": true
+      }
+    ]
+  }
+  ```
+  The `id` format is `<height>:<txIndex>`, matching the scanner’s internal key.
+
 ### `GET /collection/{id}`
-- Outline 200 vs 404 responses and error handling for malformed IDs.
+- Fetches a single collection by its `<height>:<txIndex>` identifier.
+- Responses:
+  - `200 OK` with the same body shape as entries in `/collections`.
+  - `400 Bad Request` if the ID cannot be parsed (wrong delimiter, non-numeric height, etc.).
+  - `404 Not Found` if the ID is well-formed but unknown.
+  - `500 Internal Server Error` if the underlying storage layer (SQLite) fails.
 
 ## Error Responses
-- Reserved for documenting status codes, logging, and backoff guidance.
+- Non-existent or malformed resources return the status codes listed above; bodies are empty by default. Check your logs for more context—the server logs validation errors at `warn` and storage failures at `error`.
+- When you receive a `500`, retry with exponential backoff. The storage call may have raced with a reset or compaction, and simply waiting a second before the next request usually suffices.
 
 ## Versioning & Stability
-- Placeholder for describing how breaking changes will be announced.
+- The REST API is still experimental. Expect occasional breaking changes in field names or payload structure until the project declares a stable release.
+- Breaking changes will be noted in the release notes and in this document. Pin your automation to a specific binary version if you require stability.
 
 ## Usage Examples
-- Space for curl snippets or SDK references.
+```bash
+# Health probe
+curl -s http://127.0.0.1:8083/health | jq
 
+# Check scanner progress
+curl -s http://127.0.0.1:8083/state
+
+# List every collection
+curl -s http://127.0.0.1:8083/collections | jq '.collections | length'
+
+# Fetch a specific collection by height:txIndex
+curl -s http://127.0.0.1:8083/collection/850123:0
+```
