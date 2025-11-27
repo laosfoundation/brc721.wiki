@@ -1,7 +1,3 @@
-# Wallet Guide
-
-_This guide explains how to use the embedded wallet, where your data lives, and how it interacts with Bitcoin Core._
-
 ## Key Management Model
 - **Generate a mnemonic:** run `wallet generate --short` for 12 words or `wallet generate` for 24 words. The phrase is printed once—write it down offline since the tool never stores it.
 - **Initialize the wallet:** run `wallet init --mnemonic "<words>" [--passphrase "<pass>"]`. The passphrase encrypts your private key on disk and will be required every time you sign a transaction. If you omit `--passphrase`, the CLI asks twice to confirm you typed it correctly.
