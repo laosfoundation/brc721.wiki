@@ -29,7 +29,7 @@ _This guide explains how to use the embedded wallet, where your data lives, and 
 - **Register a collection:** run  
   `tx register-collection --evm-collection-address 0x... [--rebaseable] [--fee-rate ...] [--passphrase ...]`.  
   The command builds the required `OP_RETURN` output for you.
-- Every sending command prints the transaction ID so you can watch it confirm with `bitcoin-cli gettransaction <txid>` or any block explorer connected to your node.
+- Every sending command prints the transaction ID.
 
 ## Broadcasting & Monitoring
 - **Broadcast:** the CLI hands signed transactions to your Bitcoin Core node via `sendrawtransaction`. No extra steps are needed after the command succeeds.
@@ -38,7 +38,7 @@ _This guide explains how to use the embedded wallet, where your data lives, and 
 - **Rescan when needed:** if you suspect Core missed something (new node, restored backup, long downtime), run `wallet rescan` to force a chain-wide scan.
 
 ## Security Considerations
-- Store the mnemonic offline and never inside the repository. Anyone with the words and your passphrase can control the wallet.
+- *Store the mnemonic offline and never inside the repository. Anyone with the words and your passphrase can control the wallet.*
 - Choose a strong, unique passphrase. Avoid passing it on the command line when sharing shells or logs; rely on the interactive prompt where possible.
 - Restrict access to `.brc721/<network>/` so other users on the machine cannot read `master-key.age`.
 - Keep your Bitcoin Core RPC endpoint private (bind to localhost or use a firewall) and guard `rpcuser/rpcpassword` or cookie files carefully.
