@@ -1,7 +1,3 @@
-# Configuration
-
-_Centralize every knob: CLI flags, environment variables, data-dir layout, and logging._
-
 ## Configuration Sources
 
 brc721 resolves configuration in three layers, with later entries overriding earlier ones:
