@@ -1,5 +1,3 @@
-# Getting Started
-
 This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Regtest/testnet workflows are still possible, but the focus here is operating the daemon with a real node.
 
 ## Prerequisites
