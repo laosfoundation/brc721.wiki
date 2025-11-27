@@ -1,39 +1,30 @@
 # brc721 Wiki
 
-Welcome to the living guide for running and operating the `brc721` daemon - the experimental implementation of the BRC-721 protocol that scans Bitcoin Core, stores collections in SQLite, and exposes wallet plus REST tooling for managing NFTs on Bitcoin.
+Welcome! This wiki focuses on the handful of docs you need most often when running the `brc721` daemon: how to boot it, how to configure it, how to drive wallets, and how to call the REST API.
 
-## What You'll Find Here
+## What's Here
 
-- [Overview](Overview.md) - background on the protocol, architecture, and why the project exists.
-- [Getting Started](Getting-Started.md) - practical bootstrap steps for native and Docker setups.
-- [Configuration](Configuration.md) - every CLI flag, environment variable, data-directory detail, and security tip.
-- [CLI Guide](CLI-Guide.md) - wallet and transaction subcommands, arguments, and sample flows.
-- [REST API](REST-API.md) - HTTP endpoints for querying chain state or collections once the daemon is serving.
-- [Architecture](Architecture.md) - scanner, parser, storage, and REST components, including how they interact.
-- [Storage and Data Model](Storage-and-Data-Model.md) - schema reference for SQLite plus invariants used by the parser.
-- [Testing and Development](Testing-and-Development.md) - integration tests, helpful scripts, and linting guidance.
-- [Operations and Troubleshooting](Operations-and-Troubleshooting.md) - production concerns, monitoring hooks, and recovery playbooks.
-- [Glossary and References](Glossary-and-References.md) - concise definitions and links to external specs like the BRC-721 paper.
+- [Getting Started](Getting-Started.md) - the short path to a working regtest or Docker setup.
+- [Configuration](Configuration.md) - every CLI flag, environment variable, and data-directory detail.
+- [Wallet Guide](Wallet-Guide.md) - how mnemonics, encrypted keys, and Bitcoin Core's watch-only wallet fit together.
+- [REST API](REST-API.md) - the HTTP surface for health, sync state, and registered collections.
 
 ## Quick Entry Points
 
-1. **Just want to try it?** Start with [Getting Started](Getting-Started.md) and follow the native regtest or Docker quickstart.
-2. **Need to customize?** Jump to [Configuration](Configuration.md) for flags, env vars, logging, and security-sensitive storage.
-3. **Building tooling?** Combine [REST API](REST-API.md) with the [Storage](Storage-and-Data-Model.md) section to integrate collections into your app.
+1. **Spin it up:** follow [Getting Started](Getting-Started.md) to run the scanner + API in minutes.
+2. **Tune it:** use [Configuration](Configuration.md) when you need custom data dirs, logging, or security notes.
+3. **Automate it:** pair [Wallet Guide](Wallet-Guide.md) with [REST API](REST-API.md) to build higher-level tooling.
 
 ## Project Status
 
-- **Software maturity:** experimental; expect breaking changes while the protocol and implementation evolve.
-- **Networks supported:** detects mainnet, testnet, signet, and regtest automatically via Bitcoin Core RPC.
-- **Primary storage:** local SQLite database (`brc721.sqlite`) plus descriptor wallet metadata (`wallet.sqlite`); plan capacity accordingly.
-- **Support:** for issues or feature ideas, open a GitHub issue or PR; the wiki documents the current behavior but not future guarantees.
+- Experimental software; expect occasional breaking changes.
+- Works with Bitcoin Core mainnet, testnet, signet, and regtest (auto-detected).
+- Stores state in `.brc721/<network>/` (SQLite + wallet files). Back up that folder if you care about data.
 
 ## Contributing
 
-See [Testing and Development](Testing-and-Development.md) for the dev loop. When updating docs:
+- Keep wiki edits ASCII-only.
+- Reference other pages with relative links so the GitHub UI stays consistent.
+- Note behavior differences if your instructions apply only to a specific commit or release.
 
-1. Keep content ASCII-friendly (matches the repo's convention).
-2. Reference other wiki pages using relative links, as shown above.
-3. Note the brc721 CLI version or commit when describing behavior that may change later.
-
-Thanks for spending time with brc721-please keep the wiki up to date as you discover new workflows, edge cases, or fixes.
+Thanks for keeping the docs tidy and useful for the next operator who visits.
