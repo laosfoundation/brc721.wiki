@@ -15,7 +15,7 @@ The quickest path to a running `brc721` instance is a local regtest setup. This 
 
 1. **Clone and enter the repo**
    ```bash
-   git clone https://github.com/<org>/brc721.git
+   git clone https://github.com/laosfoundation/brc721.git
    cd brc721
    ```
 2. **Start a regtest bitcoind**
