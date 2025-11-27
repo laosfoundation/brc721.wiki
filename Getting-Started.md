@@ -61,8 +61,3 @@ This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Re
    ```
    Add `-v` if you also want to delete the bitcoind data volume (be careful on mainnet).
 
-## Next Steps
-
-- Need knobs for production? Read [Configuration](Configuration.md).
-- Want wallet details? Head to the [Wallet Guide](Wallet-Guide.md).
-- Building integrations? See the [REST API](REST-API.md) overview.
