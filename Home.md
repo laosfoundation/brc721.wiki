@@ -16,7 +16,7 @@ Welcome! This wiki focuses on the handful of docs you need most often when runni
 
 ## Reference
 
-- [Architecture](Architecture.md) covers the main subsystems, their responsibilities, and how data flows through the daemon.
-- [Protocol Messages](Protocol-Messages.md) explains how the `OP_RETURN` payload is structured, byte by byte.
+- Architecture covers the main subsystems, their responsibilities, and how data flows through the daemon.
+- Protocol Messages explains how the `OP_RETURN` payload is structured, byte by byte.
 
 Thanks for keeping the docs tidy and useful for the next operator who visits.
