@@ -1,5 +1,3 @@
-# Getting Started
-
 This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Regtest/testnet workflows are still possible, but the focus here is operating the daemon with a real node.
 
 ## Prerequisites
@@ -28,7 +26,7 @@ This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Re
        -rpcuser=brc721 -rpcpassword=change-me
      ```
      Wait for it to sync (or connect to a trusted remote node over LAN/VPN).
-3. **Create a `.env.mainnet` with RPC details**
+3. **Create a `.env` with RPC details**
    ```env
    BITCOIN_RPC_URL=http://127.0.0.1:8332
    BITCOIN_RPC_USER=brc721
@@ -39,7 +37,7 @@ This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Re
    ```
 4. **Run the daemon**
    ```bash
-   DOTENV_PATH=.env.mainnet cargo run --release -- serve
+   cargo run --release -- serve
    ```
 5. **Verify it works**
    ```bash
@@ -47,32 +45,17 @@ This guide shows the fastest way to run `brc721` against Bitcoin **mainnet**. Re
    curl -s http://127.0.0.1:8083/state
    ```
 
-Use the same `DOTENV_PATH` for wallet commands, for example `cargo run -- wallet balance`.
-
 ## Docker Quickstart (Mainnet)
-
-1. **Configure credentials**
-   - Edit `docker-compose.yml` and set `-rpcuser`/`-rpcpassword` in the `bitcoin-mainnet` service to the values you want.
-   - Optionally export matching env vars so the `app` service inherits them:
-     ```bash
-     export BITCOIN_RPC_USER=brc721
-     export BITCOIN_RPC_PASS=change-me
-     ```
-2. **Start the stack**
+1. **Start the stack**
    ```bash
    docker compose up -d
    docker compose logs -f app
    ```
    - `bitcoin-mainnet` syncs the chain and exposes RPC to the `app` container.
    - `app` runs `brc721` and publishes the REST API on `127.0.0.1:8083`.
-3. **Stop it later**
+2. **Stop it later**
    ```bash
    docker compose down
    ```
    Add `-v` if you also want to delete the bitcoind data volume (be careful on mainnet).
 
-## Next Steps
-
-- Need knobs for production? Read [Configuration](Configuration.md).
-- Want wallet details? Head to the [Wallet Guide](Wallet-Guide.md).
-- Building integrations? See the [REST API](REST-API.md) overview.
