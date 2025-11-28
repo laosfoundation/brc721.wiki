@@ -6,13 +6,13 @@ This page summarizes the moving parts that make `brc721` work: how the daemon co
 
 ```mermaid
 flowchart LR
-    Core[Bitcoin Core<br/>(main/test/reg)] -- "JSON-RPC<br/>(blocks, mempool, wallet ops)" --> Scanner[Scanner<br/>(scanner.rs)]
-    Scanner -- stream blocks --> Parser[BRC721 Parser<br/>(parser/*)]
-    Parser -- "validated payloads" --> Storage[Storage (SQLite)<br/>(storage/*)]
-    Storage --> API[HTTP API / CLI<br/>(rest.rs / cli/*)]
-    API -.-> Wallet[Wallet + Tx Builder<br/>(wallet/*, commands/*)]
-    Wallet -- RPC --> Core
-    Wallet -. embeds payload .-> Parser
+    Core["Bitcoin Core\n(main/test/reg)"] -- "JSON-RPC (blocks, mempool, wallet ops)" --> Scanner["Scanner\n(scanner.rs)"]
+    Scanner -- "stream blocks" --> Parser["BRC721 Parser\n(parser/*)"]
+    Parser -- "validated payloads" --> Storage["Storage (SQLite)\n(storage/*)"]
+    Storage --> API["HTTP API / CLI\n(rest.rs / cli/*)"]
+    API -.-> Wallet["Wallet + Tx Builder\n(wallet/*, commands/*)"]
+    Wallet -- "RPC calls" --> Core
+    Wallet -. "payload builder" .-> Parser
 ```
 
 Core ideas:
@@ -55,11 +55,11 @@ sequenceDiagram
     participant Storage as Storage::save_collection
 
     Client->>TxCmd: register-collection params
-    TxCmd->>Wallet: build & sign tx\n(OP_RETURN + payload)
+    TxCmd->>Wallet: build & sign tx (OP_RETURN payload)
     Wallet->>Core: submit raw tx
     Core-->>Scanner: block with confirmed tx
     Scanner->>Parser: first TxOut payload
-    Parser->>Storage: (block_height, tx_index,\naddress, rebaseable)
+    Parser->>Storage: block_height, tx_index, address, rebaseable
     Storage-->>Client: collection query reflects new record
 ```
 
