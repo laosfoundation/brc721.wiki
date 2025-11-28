@@ -4,24 +4,15 @@ This page summarizes the moving parts that make `brc721` work: how the daemon co
 
 ## High-Level View
 
-```
-             ┌─────────────────┐
-             │ Bitcoin Core    │
-             │ (main/test/reg) │
-             └────────┬────────┘
-                      │ JSON-RPC (blocks, mempool, wallet ops)
-                      ▼
-┌──────────────┐  stream  ┌──────────────┐   parse & validate   ┌──────────────┐
-│ Scanner      │ ───────▶ │ BRC721 Parser│ ───────────────────▶ │ Storage (DB) │
-│ (scanner.rs) │          │ (parser/*)   │                     │ sqlite/sqlx  │
-└──────┬───────┘          └─────┬────────┘                     └──────┬───────┘
-       │                         │                                     │
-       │                         │                                     │
-       │                         │                                     ▼
-       │                         │                            HTTP API / CLI
-       │                         │                            (rest.rs / cli/*)
-       │                         │                                     │
-       └─────────────── wallet tx builder & signer (wallet/*, commands/*) ───┘
+```mermaid
+flowchart LR
+    Core[Bitcoin Core<br/>(main/test/reg)] -- "JSON-RPC<br/>(blocks, mempool, wallet ops)" --> Scanner[Scanner<br/>(scanner.rs)]
+    Scanner -- stream blocks --> Parser[BRC721 Parser<br/>(parser/*)]
+    Parser -- "validated payloads" --> Storage[Storage (SQLite)<br/>(storage/*)]
+    Storage --> API[HTTP API / CLI<br/>(rest.rs / cli/*)]
+    API -.-> Wallet[Wallet + Tx Builder<br/>(wallet/*, commands/*)]
+    Wallet -- RPC --> Core
+    Wallet -. embeds payload .-> Parser
 ```
 
 Core ideas:
@@ -53,25 +44,23 @@ Core ideas:
 
 ## Data Flow: Register Collection
 
-```
-CLI / REST ---> commands::tx::run_register_collection
-                    │
-                    ▼
-             wallet::builder (RPC)
-                    │ signed tx containing
-                    │ first output:
-                    │   OP_RETURN OP_PUSHNUM_15 <payload>
-                    ▼
-             Bitcoin Core mempool/block
-                    │
-                    ▼
-Scanner fetches block
-                    │
-                    ▼
-Brc721Parser + RegisterCollection digest
-                    │
-                    ▼
-Storage::save_collection (block_height, tx_index, address, rebaseable)
+```mermaid
+sequenceDiagram
+    participant Client as CLI / REST
+    participant TxCmd as commands::tx::run_register_collection
+    participant Wallet as wallet::builder (RPC)
+    participant Core as Bitcoin Core
+    participant Scanner as Scanner
+    participant Parser as Brc721Parser
+    participant Storage as Storage::save_collection
+
+    Client->>TxCmd: register-collection params
+    TxCmd->>Wallet: build & sign tx\n(OP_RETURN + payload)
+    Wallet->>Core: submit raw tx
+    Core-->>Scanner: block with confirmed tx
+    Scanner->>Parser: first TxOut payload
+    Parser->>Storage: (block_height, tx_index,\naddress, rebaseable)
+    Storage-->>Client: collection query reflects new record
 ```
 
 - `payload` format is described in [Protocol Messages](Protocol-Messages.md).  
