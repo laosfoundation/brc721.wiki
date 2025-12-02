@@ -16,5 +16,7 @@ Welcome! This wiki focuses on the handful of docs you need most often when runni
 
 - Architecture covers the main subsystems, their responsibilities, and how data flows through the daemon.
 - Protocol Messages explains how the `OP_RETURN` payload is structured, byte by byte.
+- Wallet Guide provides end-to-end wallet usage.
+- Wallet lifecycle: info, load, unload explains how to attach or detach the Core watch-only wallet and resolve -18 errors.
 
 Thanks for keeping the docs tidy and useful for the next operator who visits.
