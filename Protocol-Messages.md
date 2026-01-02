@@ -1,5 +1,3 @@
-# Protocol Messages
-
 This page documents how `brc721` instructions are serialized in Bitcoin transactions. Today the only command is **register collection**, but the envelope was designed to allow more commands without changing the parsing rules.
 
 ## OP_RETURN Envelope

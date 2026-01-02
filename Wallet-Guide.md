@@ -17,6 +17,11 @@
 - Core only receives public information; private keys never leave your local disk. Still, protect RPC credentials because anyone with them could broadcast a transaction you already signed.
 - If you restore the wallet or move to a new node, run `wallet rescan`. This calls `rescanblockchain 0` so Core replays the entire chain and finds older payments tied to your descriptors.
 
+### Operational commands
+- `wallet info` — show your local wallet id and which wallets Core currently has loaded
+- `wallet load` — load the watch-only wallet in Core if it exists on disk but isn’t loaded
+- `wallet unload` — unload the watch-only wallet from Core (does not delete it)
+
 ## Building Transactions
 - **Receive funds:** run `wallet address` whenever you need a fresh receiving address. Each call advances the index and is saved to disk, so addresses never repeat after restarts.
 - **Send bitcoin:** run  
@@ -29,7 +34,7 @@
 
 ## Broadcasting & Monitoring
 - **Broadcast:** the CLI hands signed transactions to your Bitcoin Core node via `sendrawtransaction`. No extra steps are needed after the command succeeds.
-- **Check balances:** run `wallet balance` to see the same trusted/untrusted/immature numbers that `bitcoin-cli getbalances` would show for the watch-only wallet.
+- **Check balances:** run `wallet balance` to see the same trusted/untrusted/immature numbers that `bitcoin-cli getbalances` would show for the watch-only wallet. If you see error -18 (wallet not loaded), run `wallet load`.
 - **Track confirmations:** after sending funds or registering a collection, mine/add blocks on your node and re-run `wallet balance`. Trusted balance increases once the transaction receives enough confirmations.
 - **Rescan when needed:** if you suspect Core missed something (new node, restored backup, long downtime), run `wallet rescan` to force a chain-wide scan.
 
@@ -44,5 +49,5 @@
 - **New machine:** install the app, configure RPC, then run `wallet init --mnemonic "<words>" --passphrase "<pass>"`. Follow up with `wallet rescan` so Core rediscovers past activity.
 - **Have the files but not the mnemonic:** copy `wallet.sqlite` and `master-key.age` into the new `.brc721/<network>/` folder. Any wallet command will prompt for the passphrase and continue where you left off. Without the passphrase, the encrypted key cannot be recovered.
 - **Verify after recovery:** run `wallet address` a few times and confirm the addresses match what you expect. If they look unfamiliar, ensure you restored the correct network directory and ran a rescan.
-- **Watch-only wallet missing in Core:** just run any wallet command (`wallet init`, `wallet balance`, etc.). The CLI will detect that Core lacks the watch-only wallet and recreate it automatically; rescan afterward.
+- **Watch-only wallet missing in Core:** run `wallet load`. If the wallet was never created on this node, run `wallet init` again with your mnemonic and passphrase; then run `wallet rescan`.
 - **Need more than 1,000 addresses:** by default we pre-import descriptors covering the first 1,000 addresses in each branch. If you exceed that, use `bitcoin-cli -rpcwallet=<wallet_id> importdescriptors ...` with a higher `range`, or manually edit the descriptor import to widen the gap limit.
