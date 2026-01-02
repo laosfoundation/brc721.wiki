@@ -54,7 +54,7 @@ The **Register Ownership** command assigns pre-minted tokens to specific Bitcoin
 | `1..` | Collection block height (`varint96`, `u64`, minimally encoded). |
 | next | Collection transaction index within that block (`varint96`, `u32`, minimally encoded). |
 | next | Group count `m` (`varint96`). Must be `>= 1`. |
-| Per group | Slot item count `n` (`u8`, must be `>= 1`). Output index is implicit: group `0` applies to `TxOut[1]`, group `1` to `TxOut[2]`, etc. |
+| Per group | Slot item count `n` (`varint96`, must be `>= 1`). Output index is implicit: group `0` applies to `TxOut[1]`, group `1` to `TxOut[2]`, etc. |
 | Per slot item | A 1-byte tag, followed by either a single slot or a slot range encoded using `varint96` (unsigned LEB128, minimally encoded). `0x00` = single slot (`slot`), `0x01` = slot range (`start`, `end`). |
 
 `varint96` is an unsigned LEB128 integer capped at `2^96-1` (max 14 bytes). Non-minimal encodings are rejected. Slot ranges are inclusive and must satisfy `start < end` (single-slot ownership must use the `0x00` item tag).
@@ -67,7 +67,7 @@ collection_height (varint96, u64)
 collection_tx_index (varint96, u32)
 group_count (varint96)
 repeat group_count times:
-    item_count (1 byte)
+    item_count (varint96)
     repeat item_count times:
         item_tag (1 byte)
         if item_tag == 0x00:
