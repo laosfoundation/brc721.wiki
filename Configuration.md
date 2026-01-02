@@ -29,7 +29,7 @@ All global flags can be combined with any subcommand (scanner, `serve`, `wallet`
 
 - `serve` &mdash; runs the HTTP API and background scanner together (inherits all global flags).
 - `wallet <generate|init|address|balance|rescan>` &mdash; manages the local descriptor wallet stored under the data directory.
-- `tx <register-collection|send-amount>` &mdash; builds and broadcasts protocol transactions using the encrypted master key.
+- `tx <register-collection|register-ownership|send-amount>` &mdash; builds and broadcasts protocol transactions using the encrypted master key.
 
 ## Environment Variables
 

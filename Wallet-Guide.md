@@ -2,7 +2,7 @@
 - **Generate a mnemonic:** run `wallet generate --short` for 12 words or `wallet generate` for 24 words. The phrase is printed once—write it down offline since the tool never stores it.
 - **Initialize the wallet:** run `wallet init --mnemonic "<words>" [--passphrase "<pass>"]`. The passphrase encrypts your private key on disk and will be required every time you sign a transaction. If you omit `--passphrase`, the CLI asks twice to confirm you typed it correctly.
 - **Re-running `wallet init`:** if the wallet already exists, the command simply reconnects to Bitcoin Core and makes sure the watch-only wallet is present. It will not overwrite your stored key material.
-- **Signing transactions:** whenever you call `tx send-amount` or `tx register-collection`, the CLI asks for the same passphrase (unless you provided it via flag). We decrypt the key only long enough to sign and then clear it from memory.
+- **Signing transactions:** whenever you call `tx send-amount`, `tx register-collection`, or `tx register-ownership`, the CLI asks for the same passphrase (unless you provided it via flag). We decrypt the key only long enough to sign and then clear it from memory.
 
 ## Local Storage
 - **Location:** all wallet files live under `<data-dir>/<network>/`. With defaults this is `.brc721/regtest/` (or `/testnet`, `/bitcoin`). Each network keeps its own copy so you can safely reuse the same mnemonic on multiple chains.
@@ -30,6 +30,9 @@
 - **Register a collection:** run  
   `tx register-collection --evm-collection-address 0x... [--rebaseable] [--fee-rate ...] [--passphrase ...]`.  
   The command builds the required `OP_RETURN` output for you.
+- **Register ownership:** run  
+  `tx register-ownership --collection-id <height:tx_index> --slots <ranges> [--fee-rate ...] [--passphrase ...]`.  
+  The command creates an `OP_RETURN` output at `vout=0` and an ownership output at `vout=1` (546 sat), and may add a change output after that.
 - Every sending command prints the transaction ID.
 
 ## Broadcasting & Monitoring
