@@ -56,11 +56,11 @@
   ```bash
   brc721 tx mix \
     --outpoint <TXID:VOUT> [--outpoint <TXID:VOUT> ...] \
-    --output <ADDR>:0..1 \
+    --output <ADDR>:0..=0 \
     --output <ADDR>:complement \
     [--dust-sat 546] [--fee-rate ...] [--passphrase ...]
   ```
-  Mix outputs must include exactly one complement output. Mix ranges are end-exclusive (0..1 means index 0 only).
+  Mix outputs must include exactly one complement output. Mix ranges are end-inclusive in the CLI (0..=0 means index 0 only).
   See [Mix Examples](Mix-Examples.md) for more patterns and edge cases.
 
 All sending commands print the transaction id after broadcast.
