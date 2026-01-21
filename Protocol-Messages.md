@@ -1,65 +1,70 @@
-This page documents how `brc721` instructions are serialized in Bitcoin transactions. The envelope is designed to allow multiple commands without changing the parsing rules.
+This page documents how brc721 instructions are serialized in Bitcoin transactions.
 
 ## OP_RETURN Envelope
 
-- Every protocol transaction dedicates its **first output** to an `OP_RETURN` script that carries the message payload.
+- Every protocol transaction dedicates its first output (vout=0) to an OP_RETURN script that carries the message payload.
 - The script layout is fixed:
 
 ```
 scriptPubKey = OP_RETURN OP_PUSHNUM_15 <PUSHDATA(payload)>
 ```
 
-  - `OP_PUSHNUM_15` (`0x5f`) is the `BRC721_CODE`. It acts as a namespace marker so scanners can filter `OP_RETURN` outputs cheaply.
+  - OP_PUSHNUM_15 (0x5f) is the BRC721_CODE marker so scanners can filter OP_RETURN outputs cheaply.
   - The payload is a compact byte array whose first byte is always the command id.
-- `Brc721OpReturnOutput::new` always sets the output value to 0 sat to avoid burning funds, and the parser rejects scripts that do not match the exact opcode pattern.
+- `Brc721OpReturnOutput::new` always sets the output value to 0 sat, and the parser rejects scripts that do not match the exact opcode pattern.
 
 ## Payload Layout
 
 All payloads follow the same shape:
 
-1. **Command byte** – selects the action to perform.
-2. **Command-specific data**.
+1. Command byte
+2. Command-specific data
 
-### Command 0x00 – Register Collection
+Command ids:
+
+- 0x00: Register Collection
+- 0x01: Register Ownership
+- 0x02: Mix Transfer
+
+`varint96` is an unsigned LEB128 integer capped at 2^96-1 (max 14 bytes). Non-minimal encodings are rejected.
+
+### Command 0x00 - Register Collection
 
 Used by the `tx register-collection --evm-collection-address 0x<20-bytes>` CLI command. It connects a 20-byte EVM collection address (H160) to the transaction that announces it.
 
 | Byte(s) | Description |
 | --- | --- |
-| `0` | Command id. `0x00` means `RegisterCollection`. Any other value is rejected. |
-| `1-20` | Raw 20-byte EVM collection address (`RegisterCollectionData::ADDR_LEN`). Bytes are stored exactly as provided in hex (big-endian). |
-| `21` | Rebase flag. `0x00` = not rebaseable, `0x01` = rebaseable. Any other value raises `InvalidRebaseFlag`. |
+| 0 | Command id. 0x00 means RegisterCollection. Any other value is rejected. |
+| 1-20 | Raw 20-byte EVM collection address (RegisterCollectionData::ADDR_LEN). Bytes are stored exactly as provided in hex (big-endian). |
+| 21 | Rebase flag. 0x00 = not rebaseable, 0x01 = rebaseable. Any other value raises InvalidRebaseFlag. |
 
-Total payload length = `1 + 20 + 1 = 22` bytes. Scripts that push more or fewer bytes cause an `InvalidLength` error and are ignored by the parser.
+Total payload length = 1 + 20 + 1 = 22 bytes. Scripts that push more or fewer bytes cause an InvalidLength error and are ignored by the parser.
 
-#### Example
+Example:
 
-Register a collection at `0xffff0123ffffffffffffffffffffffff3210ffff` with `rebaseable=false`:
+Register a collection at 0xffff0123ffffffffffffffffffffffff3210ffff with rebaseable=false:
 
-- **Payload hex**:  
+- Payload hex:
   `00ffff0123ffffffffffffffffffffffff3210ffff00`
-- **Script hex**:  
-  `6a 5f 16 00ffff0123ffffffffffffffffffffffff3210ffff00`  
-  (`0x6a` = `OP_RETURN`, `0x5f` = `OP_PUSHNUM_15`, `0x16` = payload length 22 bytes).
+- Script hex:
+  `6a 5f 16 00ffff0123ffffffffffffffffffffffff3210ffff00`
 
-When this output appears as the first output in a transaction, `brc721` records the collection under the key `<block_height>:<tx_index>` along with the decoded address and rebase flag.
+### Command 0x01 - Register Ownership
 
-### Command 0x01 – Register Ownership
-
-The **Register Ownership** command assigns pre-minted tokens to specific Bitcoin outputs. Its payload keeps the on-chain footprint small by grouping consecutive slot numbers and reusing existing transaction outputs.
+The Register Ownership command assigns pre-minted tokens to specific Bitcoin outputs. Its payload keeps the on-chain footprint small by grouping consecutive slot numbers and reusing existing transaction outputs.
 
 | Byte(s) | Description |
 | --- | --- |
-| `0` | Command id. `0x01` means `RegisterOwnership`. |
-| `1..` | Collection block height (`varint96`, `u64`, minimally encoded). |
-| next | Collection transaction index within that block (`varint96`, `u32`, minimally encoded). |
-| next | Group count `m` (`varint96`). Must be `>= 1`. |
-| Per group | Slot item count `n` (`varint96`, must be `>= 1`). Output index is implicit: group `0` applies to `TxOut[1]`, group `1` to `TxOut[2]`, etc. |
-| Per slot item | A 1-byte tag, followed by either a single slot or a slot range encoded using `varint96` (unsigned LEB128, minimally encoded). `0x00` = single slot (`slot`), `0x01` = slot range (`start`, `end`). |
+| 0 | Command id. 0x01 means RegisterOwnership. |
+| 1.. | Collection block height (varint96, u64, minimally encoded). |
+| next | Collection transaction index within that block (varint96, u32, minimally encoded). |
+| next | Group count m (varint96). Must be >= 1. |
+| Per group | Slot item count n (varint96, must be >= 1). Output index is implicit: group 0 applies to TxOut[1], group 1 to TxOut[2], etc. |
+| Per slot item | A 1-byte tag, followed by either a single slot or a slot range encoded using varint96. 0x00 = single slot (slot), 0x01 = slot range (start, end). |
 
-`varint96` is an unsigned LEB128 integer capped at `2^96-1` (max 14 bytes). Non-minimal encodings are rejected. Slot ranges are inclusive and must satisfy `start < end` (single-slot ownership must use the `0x00` item tag).
+Slot ranges are inclusive and must satisfy start < end. Single-slot ownership must use the 0x00 item tag.
 
-The full layout is therefore:
+Full layout:
 
 ```
 command (1 byte)
@@ -79,15 +84,11 @@ repeat group_count times:
 
 Output mapping:
 
-- Group `i` applies to `TxOut[i + 1]` (because `vout=0` is the protocol `OP_RETURN`).
-- The transaction must have at least `1 + group_count` outputs (OP_RETURN + one spendable output per group).
-- To keep the mapping stable, any additional change output(s) should come after the group outputs.
+- Group i applies to TxOut[i + 1] (vout=0 is the protocol OP_RETURN).
+- The transaction must have at least 1 + group_count outputs (OP_RETURN + one spendable output per group).
+- Additional change outputs should come after the group outputs.
 
-An indexer may treat `TxOut[i + 1]` as the ownership UTXO for every slot in group `i`, as long as the referenced collection (`block_height:tx_index`) was previously registered and no slot is registered more than once for the same collection.
-
-By expanding slot ranges locally but storing only compact records, the command keeps the OP_RETURN payload small while still supporting bulk registrations.
-
-The `tx register-ownership` CLI currently assembles a single-group transaction (so the ownership output is `vout=1`):
+The CLI currently assembles a single-group transaction (so the ownership output is vout=1):
 
 ```
 brc721 tx register-ownership \
@@ -95,4 +96,48 @@ brc721 tx register-ownership \
   --slots "0..=9,42,10..=19"
 ```
 
-Slots are comma-separated. A range uses `start..=end` (inclusive) and requires `start < end`; a single slot is written as just `N`.
+Slots are comma-separated. A range uses start..=end (inclusive) and requires start < end; a single slot is written as just N.
+
+### Command 0x02 - Mix Transfer
+
+Mix transfers explicitly map token indices from ownership inputs to specific outputs. One output must be designated as the complement set to receive any indices not listed elsewhere.
+
+Indexing rules:
+
+- All NFTs across the ownership inputs are treated as one continuous index list.
+- Inputs are processed in the order they appear in the transaction.
+- Within a single input, token order follows the indexer's stored range order for that UTXO (inherited from previous registrations or transfers).
+
+Payload layout:
+
+```
+command (1 byte)
+output_count (varint96)
+repeat output_count times:
+    range_count (varint96)
+    repeat range_count times:
+        start (varint96)
+        end   (varint96)
+```
+
+Rules:
+
+- output_count is the number of mapped outputs (m). The transaction must have at least m + 1 outputs (OP_RETURN + mapped outputs).
+- output_count must be at least 2.
+- Exactly one output must use range_count = 0. This is the complement output.
+- Each range is half-open: start is inclusive, end is exclusive. It must satisfy 0 <= start < end.
+- Ranges across outputs must not overlap.
+- At least one explicit range must be provided.
+- Any indices not covered by explicit ranges (including indices beyond the highest explicit end when token count is larger) are assigned to the complement output.
+
+Example (send indices 2 and 3 to output 1, everything else to output 2):
+
+```
+brc721 tx mix \
+  --outpoint <TXID:VOUT> \
+  --output <DEST_ADDR>:2..4 \
+  --output <CHANGE_ADDR>:complement
+```
+
+In this example, indices 0 and 1 (and any remaining indices after 4) go to the complement output.
+See [Mix Examples](Mix-Examples.md) for more patterns.

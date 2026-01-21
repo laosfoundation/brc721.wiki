@@ -2,15 +2,15 @@
 
 brc721 resolves configuration in three layers, with later entries overriding earlier ones:
 
-1. Built-in defaults compiled into the binary (start block `923580`, data dir `.brc721/`, API `127.0.0.1:8083`, etc.).
+1. Built-in defaults compiled into the binary (start block 923580, data dir `.brc721/`, API `127.0.0.1:8083`, etc.).
 2. Environment variables that already exist in your shell or CI job.
 3. CLI flags that you pass to `cargo run -- ...` or the compiled binary.
 
-Before clap parses any arguments, the process loads a dotenv file: it looks for `DOTENV_PATH` and falls back to `.env`. Keys in that file behave exactly like real environment variables but do **not** overwrite values that are already exported in the shell. This makes it easy to keep per-network defaults in `.env.mainnet`, `.env.testnet`, etc., and choose one at runtime via `DOTENV_PATH=.env.testnet cargo run -- ...`.
+Before clap parses any arguments, the process loads a dotenv file: it looks for `DOTENV_PATH` and falls back to `.env`. Keys in that file behave exactly like real environment variables but do not overwrite values that are already exported in the shell. This makes it easy to keep per-network defaults in `.env.mainnet`, `.env.testnet`, etc., and choose one at runtime via `DOTENV_PATH=.env.testnet cargo run -- ...`.
 
 ## CLI Flags
 
-All global flags can be combined with any subcommand (scanner, `serve`, `wallet`, `tx`). CLI flags always win over environment variables.
+All global flags can be combined with any subcommand. CLI flags always win over environment variables.
 
 | Flag | Env binding | Default | What it controls |
 | --- | --- | --- | --- |
@@ -21,33 +21,34 @@ All global flags can be combined with any subcommand (scanner, `serve`, `wallet`
 | `--data-dir <DIR>` | - | `.brc721/` | Base directory for all persistent files. The detected network name (bitcoin/testnet/regtest/signet) is appended automatically. |
 | `--rpc-url <URL>` | `BITCOIN_RPC_URL` | `http://127.0.0.1:8332` | Bitcoin Core RPC endpoint. Must match the network you want to scan. |
 | `--rpc-user <USER>` | `BITCOIN_RPC_USER` | `dev` | Basic-auth username forwarded to Bitcoin Core. |
-| `--rpc-pass <PASS>` | `BITCOIN_RPC_PASS` | `dev` | Basic-auth password. Use shell/env overrides to avoid storing secrets in history. |
+| `--rpc-pass <PASS>` | `BITCOIN_RPC_PASS` | `dev` | Basic-auth password. Use shell or env overrides to avoid storing secrets in history. |
 | `--log-file <PATH>` | `BRC721_LOG_FILE` | unset | Optional secondary sink for logs. Logs always go to stderr; this flag adds a file sink (directories are created automatically). |
-| `--api-listen <ADDR>` | `BRC721_API_LISTEN` | `127.0.0.1:8083` | Bind address for the REST API (`serve`). Accepts `host:port`. |
+| `--api-listen <ADDR>` | `BRC721_API_LISTEN` | `127.0.0.1:8083` | Bind address for the REST API (daemon mode). Accepts `host:port`. |
 
-**Subcommands**
+## Subcommands
 
-- `serve` &mdash; runs the HTTP API and background scanner together (inherits all global flags).
-- `wallet <generate|init|address|balance|rescan>` &mdash; manages the local descriptor wallet stored under the data directory.
-- `tx <register-collection|register-ownership|send-amount>` &mdash; builds and broadcasts protocol transactions using the encrypted master key.
+If you run `brc721` with no subcommand, it starts the scanner and REST API. The subcommands below are one-shot actions.
+
+- `wallet <generate|init|address|addresses|balance|rescan|info|load|unload|assets>` - manages the local descriptor wallet stored under the data directory.
+- `tx <register-collection|register-ownership|send-amount|send-assets|mix>` - builds and broadcasts protocol transactions using the encrypted master key.
 
 ## Environment Variables
 
 Most users keep frequently repeated values in a dotenv file and override the rest inline. Relevant variables:
 
-- `BITCOIN_RPC_URL` &mdash; RPC endpoint including scheme and port (`http://127.0.0.1:8332`, `http://localhost:18332`, `http://127.0.0.1:18443`, etc.).
-- `BITCOIN_RPC_USER`, `BITCOIN_RPC_PASS` &mdash; Basic-auth credentials that Bitcoin Core expects. brc721 currently requires explicit user/pass; cookie authentication is not yet wired into the CLI.
-- `BRC721_START_BLOCK` &mdash; Mirrors `--start` for automation. Only used when no prior chain state exists.
-- `BRC721_API_LISTEN` &mdash; Mirrors `--api-listen`. Useful when running multiple instances behind different ports.
-- `BRC721_LOG_FILE` &mdash; Mirrors `--log-file`. Use absolute paths (e.g., `/var/log/brc721/mainnet.log`) when running under systemd or Docker.
-- `DOTENV_PATH` &mdash; Points to the dotenv file to load before parsing the CLI. Defaults to `.env`.
-- `RUST_LOG` &mdash; Standard `tracing_subscriber` filter. Example: `RUST_LOG=brc721=debug,hyper=warn,tokio=info`.
+- `BITCOIN_RPC_URL` - RPC endpoint including scheme and port (`http://127.0.0.1:8332`, `http://localhost:18332`, `http://127.0.0.1:18443`, etc.).
+- `BITCOIN_RPC_USER`, `BITCOIN_RPC_PASS` - Basic-auth credentials that Bitcoin Core expects.
+- `BRC721_START_BLOCK` - Mirrors `--start` for automation. Only used when no prior chain state exists.
+- `BRC721_API_LISTEN` - Mirrors `--api-listen`. Useful when running multiple instances behind different ports.
+- `BRC721_LOG_FILE` - Mirrors `--log-file`. Use absolute paths (for example, `/var/log/brc721/mainnet.log`) when running under systemd or Docker.
+- `DOTENV_PATH` - Points to the dotenv file to load before parsing the CLI. Defaults to `.env`.
+- `RUST_LOG` - Standard `tracing_subscriber` filter. Example: `RUST_LOG=brc721=debug,hyper=warn,tokio=info`.
 
-> Tip: store per-network values in `.env.mainnet`, `.env.testnet`, `.env.regtest`, etc., add them to `.gitignore`, and symlink or point `DOTENV_PATH` at the one you need for a given run.
+Tip: store per-network values in `.env.mainnet`, `.env.testnet`, `.env.regtest`, etc., add them to `.gitignore`, and point `DOTENV_PATH` at the one you need for a given run.
 
 ## Data Directory Layout
 
-The daemon appends the detected Bitcoin network name to the base `--data-dir`, ensuring you can run multiple networks side-by-side without collisions. Example tree for regtest:
+The daemon appends the detected Bitcoin network name to the base `--data-dir`, ensuring you can run multiple networks side by side without collisions. Example tree for regtest:
 
 ```
 .brc721/regtest/
@@ -58,19 +59,18 @@ The daemon appends the detected Bitcoin network name to the base `--data-dir`, e
 `-- wallet.sqlite-wal    # SQLite WAL sidecar (auto-created)
 ```
 
-- `brc721.sqlite` holds `chain_state` and `collections`. `--reset` only deletes this file.
+- `brc721.sqlite` holds `chain_state`, `collections`, and ownership ranges. `--reset` only deletes this file.
 - `wallet.sqlite` tracks descriptors, derivation indices, and cache for the local wallet commands.
 - `master-key.age` stores the encrypted extended private key protected by the passphrase you supply to `wallet init`.
-- Additional files (e.g., log files if you point `--log-file` into the data dir) may appear depending on your setup.
 
-When you set a custom data dir (e.g., `/var/lib/brc721`), the network suffix is still appended (`/var/lib/brc721/testnet`, etc.). Backups and restores are easiest if you treat each network directory as a unit.
+When you set a custom data dir (for example, `/var/lib/brc721`), the network suffix is still appended (`/var/lib/brc721/testnet`, etc.). Backups and restores are easiest if you treat each network directory as a unit.
 
-## Logging & Tracing
+## Logging and Tracing
 
-brc721 wires the `log` crate into `tracing_subscriber`. By default it emits human-readable logs to stderr at `info` level.
+brc721 wires the `log` crate into `tracing_subscriber`. By default it emits human-readable logs to stderr at info level.
 
 - Set `RUST_LOG` to raise or lower verbosity per module (`RUST_LOG=brc721=debug,hyper=warn`).
-- Use `--log-file /path/to/brc721.log` (or `BRC721_LOG_FILE`) to tee logs to disk. The directory is created automatically; logs are appended and not rotated, so rely on logrotate/systemd journald for pruning.
+- Use `--log-file /path/to/brc721.log` (or `BRC721_LOG_FILE`) to tee logs to disk. The directory is created automatically; logs are appended and not rotated, so rely on logrotate or journald for pruning.
 - The same tracing stack is reused by the REST server and the scanner, so a single `RUST_LOG` filter covers the whole process.
 
 Example:
@@ -78,16 +78,19 @@ Example:
 ```bash
 RUST_LOG=brc721=debug,tokio=info \
 DOTENV_PATH=.env.mainnet \
-cargo run --release -- --batch-size 25 --confirmations 6 --log-file /var/log/brc721/mainnet.log serve
+cargo run --release -- \
+  --batch-size 25 \
+  --confirmations 6 \
+  --log-file /var/log/brc721/mainnet.log
 ```
 
 ## Security-Sensitive Values
 
-- **RPC credentials:** Keep `.env*` files outside version control and limit file permissions. Prefer `pass`/`gpg`, a secrets manager, or shell exports over typing `--rpc-pass` inline.
-- **Wallet secrets:** `master-key.age` contains your master extended private key encrypted with the passphrase supplied during `wallet init`. Use a strong passphrase and avoid committing the file. To rotate credentials, delete `master-key.age` (and `wallet.sqlite*`) only after safely backing up your mnemonic.
-- **Passphrases in automation:** The `--passphrase` flag on wallet and tx subcommands is for non-interactive environments but will leak into shell history. Use `env VAR=value command` or process substitutions if you must automate it.
-- **Logs:** When `BRC721_LOG_FILE` is configured, logs may contain addresses, RPC URLs, and failure details. Treat log directories as sensitive.
-- **Reset does not wipe wallets:** `--reset` only clears `brc721.sqlite`. Manually remove the wallet files if you need a clean slate.
+- RPC credentials: keep `.env*` files outside version control and limit file permissions. Prefer a secrets manager or shell exports over typing `--rpc-pass` inline.
+- Wallet secrets: `master-key.age` contains your master extended private key encrypted with the passphrase supplied during `wallet init`. Use a strong passphrase and avoid committing the file.
+- Passphrases in automation: the `--passphrase` flag on wallet and tx subcommands is for non-interactive environments but will leak into shell history. Use env vars or process substitutions if you must automate it.
+- Logs: when `BRC721_LOG_FILE` is configured, logs may contain addresses, RPC URLs, and failure details. Treat log directories as sensitive.
+- Reset does not wipe wallets: `--reset` only clears `brc721.sqlite`. Manually remove the wallet files if you need a clean slate.
 
 ## Configuration Examples
 
@@ -101,7 +104,7 @@ BITCOIN_RPC_PASS=change-me
 BRC721_LOG_FILE=/var/log/brc721/mainnet.log
 ```
 
-Run the API + scanner with stricter confirmations and a dedicated data directory:
+Run the daemon with stricter confirmations and a dedicated data directory:
 
 ```bash
 DOTENV_PATH=~/.config/brc721/.env.mainnet \
@@ -109,8 +112,7 @@ cargo run --release -- \
   --confirmations 6 \
   --batch-size 25 \
   --data-dir /var/lib/brc721 \
-  --api-listen 0.0.0.0:8083 \
-  serve
+  --api-listen 0.0.0.0:8083
 ```
 
 ### Testnet watcher (.env.testnet)
@@ -130,8 +132,7 @@ Useful command while experimenting with smaller confirmations:
 DOTENV_PATH=~/.config/brc721/.env.testnet \
 cargo run -- \
   --data-dir .brc721-testnet \
-  --confirmations 2 \
-  serve
+  --confirmations 2
 ```
 
 ### Regtest / Docker (.env.regtest)
@@ -152,8 +153,7 @@ DOTENV_PATH=.env.regtest \
 cargo run -- \
   --reset \
   --batch-size 10 \
-  --api-listen 127.0.0.1:8083 \
-  serve
+  --api-listen 127.0.0.1:8083
 ```
 
 This configuration wipes and rebuilds the SQLite index each time, making it ideal for integration tests and CI jobs.
