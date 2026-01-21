@@ -123,12 +123,13 @@ repeat output_count times:
 Rules:
 
 - output_count is the number of mapped outputs (m). The transaction must have at least m + 1 outputs (OP_RETURN + mapped outputs).
-- output_count must be at least 2.
+- output_count must be at least 1.
 - Exactly one output must use range_count = 0. This is the complement output.
 - On-chain ranges are half-open: start is inclusive, end is exclusive, so 0 <= start < end.
 - The CLI accepts inclusive syntax `..=` and converts it to end-exclusive before encoding. For example, `2..=3` becomes `2..4` on-chain.
+- A single index is allowed in the CLI: `3` is shorthand for `3..=3`.
 - Ranges across outputs must not overlap.
-- At least one explicit range must be provided.
+- At least one explicit range must be provided unless output_count = 1 (single complement output).
 - Any indices not covered by explicit ranges (including indices beyond the highest explicit end when token count is larger) are assigned to the complement output.
 
 Example (send indices 2 and 3 to output 1, everything else to output 2):

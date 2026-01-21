@@ -5,8 +5,10 @@ This page shows practical mix transactions for BRC-721. Mix transfers explicitly
 ## Key Rules (Quick)
 
 - Index ranges are end-inclusive in the CLI: `0..=0` means index 0 only.
+- A single index is allowed: `3` is shorthand for `3..=3`.
 - The CLI converts `..=` ranges to the end-exclusive format used on-chain.
 - Exactly one `--output` must be `:complement` (or `:rest` or `:*`).
+- To merge everything into one UTXO, use a single `--output <ADDR>:complement` and no explicit ranges.
 - All inputs must be ownership UTXOs, and they must provide enough BTC to pay fees plus dust outputs.
 - Input order defines index order. Within each input, token order follows the stored range order for that ownership UTXO.
 
@@ -41,21 +43,17 @@ brc721 tx mix \
 
 You have two ownership UTXOs and want all NFTs to land in a single address.
 
-Assume the two inputs contain 10 total tokens (indices 0 through 9).
-
 ```
 brc721 tx mix \
   --outpoint <TXID1:VOUT1> \
   --outpoint <TXID2:VOUT2> \
-  --output <DEST_ADDR>:0..=9 \
-  --output <CHANGE_ADDR>:complement \
+  --output <DEST_ADDR>:complement \
   --dust-sat 546 \
   --fee-rate 10
 ```
 
-- The explicit range can be any range that covers all indices you want to force to the destination, but it must not exceed the total token count.
-- Any indices not covered by the explicit range go to the complement output.
-- If you want all tokens in one output, make the explicit range large enough to cover all indices, and use the complement output even if it ends up empty.
+- All indices go to the single complement output.
+- No explicit ranges are required for this merge-all case.
 
 ## Example 3: Rebalance Across Two Outputs
 
