@@ -6,17 +6,6 @@ Welcome! This wiki covers the docs you need to run and operate the brc721 daemon
 - Works with Bitcoin Core mainnet, testnet, signet, and regtest (auto-detected).
 - Stores state in `.brc721/<network>/` (SQLite + wallet files). Back up that folder if you care about data.
 
-## Quick Links
-
-- [Getting Started](Getting-Started.md)
-- [Configuration](Configuration.md)
-- [Wallet Guide](Wallet-Guide.md)
-- [Protocol Messages](Protocol-Messages.md)
-- [Mix Examples](Mix-Examples.md)
-- [Architecture](Architecture.md)
-- [REST API](REST-API.md)
-- [Wallet lifecycle: info, load, unload](Wallet-Load-Unload-Info.md)
-
 ## Contributing
 
 - Keep wiki edits ASCII-only.
