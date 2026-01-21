@@ -41,7 +41,7 @@ brc721 tx mix \
 
 You have two ownership UTXOs and want all NFTs to land in a single address.
 
-Assume the two inputs contain 10 total tokens (indices 0 through 9).
+Assume the two inputs contain 10 total tokens, for example, the first input contains 4 and the second input contains 6. The following command line would send a transaction that packages them all in the transaction's VOUT1:
 
 ```
 brc721 tx mix \
@@ -53,6 +53,7 @@ brc721 tx mix \
   --fee-rate 10
 ```
 
+- In this case, the complement would be the empty set, and VOUT2 would contain no NFTs. 
 - The explicit range can be any range that covers all indices you want to force to the destination, but it must not exceed the total token count.
 - Any indices not covered by the explicit range go to the complement output.
 - If you want all tokens in one output, make the explicit range large enough to cover all indices, and use the complement output even if it ends up empty.
