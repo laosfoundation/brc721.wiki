@@ -106,6 +106,7 @@ Indexing rules:
 
 - All NFTs across the ownership inputs are treated as one continuous index list.
 - Inputs are processed in the order they appear in the transaction.
+- Ownership inputs must be the first inputs in the transaction; any additional inputs after them are ignored by the indexer and may fund fees.
 - Within a single input, token order follows the indexer's stored range order for that UTXO (inherited from previous registrations or transfers).
 
 Payload layout:

@@ -9,7 +9,7 @@ This page shows practical mix transactions for BRC-721. Mix transfers explicitly
 - The CLI converts `..=` ranges to the end-exclusive format used on-chain.
 - Exactly one `--output` must be `:complement` (or `:rest` or `:*`).
 - To merge everything into one UTXO, use a single `--output <ADDR>:complement` and no explicit ranges.
-- All inputs must be ownership UTXOs, and they must provide enough BTC to pay fees plus dust outputs.
+- Ownership inputs must come first in the transaction; additional non-ownership inputs may follow to fund fees (the indexer ignores them).
 - Input order defines index order. Within each input, token order follows the stored range order for that ownership UTXO.
 
 ## How to Decide Index Ranges
@@ -111,4 +111,4 @@ brc721 tx mix \
 - "mix requires exactly one complement output": add or fix a `--output <ADDR>:complement` line.
 - "outpoint not found in the BRC-721 index": the scanner has not indexed it yet, or it is not an ownership UTXO.
 - "outpoint is not spendable by this wallet": the UTXO is not controlled by the current wallet.
-- Fee errors: mix transactions use only the specified ownership inputs. Make sure those inputs carry enough BTC to pay dust outputs and fees.
+- Fee errors: make sure the wallet has spendable BTC UTXOs to fund fees, or increase sats in the ownership UTXOs.
