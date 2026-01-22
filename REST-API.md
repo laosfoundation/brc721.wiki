@@ -77,6 +77,7 @@
   - `400 Bad Request` if the collection id or token id is malformed.
   - `404 Not Found` when the collection does not exist in storage.
   - `500 Internal Server Error` if storage lookups fail.
+- `utxoHeight` and `utxoTxIndex` point to the block/tx that created the current ownership UTXO (not the original NFT mint).
 
 Example response for the initial-owner case:
 
@@ -102,7 +103,9 @@ Example response for the registered-owner case:
   "ownershipStatus": "REGISTERED_OWNER",
   "ownerH160": "0xdeadbeef00112233445566778899aabbccddeeff",
   "txid": "0000000000000000000000000000000000000000000000000000000000000000",
-  "vout": 1
+  "vout": 1,
+  "utxoHeight": 840001,
+  "utxoTxIndex": 2
 }
 ```
 
@@ -125,8 +128,8 @@ Example response for the registered-owner case:
         "txid": "0000000000000000000000000000000000000000000000000000000000000000",
         "vout": 1,
         "initOwnerH160": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "createdHeight": 840001,
-        "createdTxIndex": 2,
+        "utxoHeight": 840001,
+        "utxoTxIndex": 2,
         "slotRanges": [
           { "start": "0", "end": "9" },
           { "start": "42", "end": "42" }
@@ -154,8 +157,8 @@ Example response for the registered-owner case:
         "collectionId": "850123:0",
         "ownerH160": "0xdeadbeef00112233445566778899aabbccddeeff",
         "initOwnerH160": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "createdHeight": 840001,
-        "createdTxIndex": 2,
+        "utxoHeight": 840001,
+        "utxoTxIndex": 2,
         "slotRanges": [
           { "start": "0", "end": "9" },
           { "start": "42", "end": "42" }
