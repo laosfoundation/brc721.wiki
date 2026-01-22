@@ -136,6 +136,35 @@ Example response for the registered-owner case:
   }
   ```
 
+### `GET /utxos/{txid}/{vout}/assets`
+
+- Returns all indexed BRC-721 ownership ranges present in a specific outpoint.
+- Responses:
+  - `200 OK` with the payload shown below.
+  - `400 Bad Request` if the txid or vout is malformed.
+  - `404 Not Found` if the outpoint has no unspent ownership UTXOs.
+  - `500 Internal Server Error` if the underlying storage layer (SQLite) fails.
+- Example response:
+  ```json
+  {
+    "txid": "0000000000000000000000000000000000000000000000000000000000000000",
+    "vout": 1,
+    "assets": [
+      {
+        "collectionId": "850123:0",
+        "ownerH160": "0xdeadbeef00112233445566778899aabbccddeeff",
+        "initOwnerH160": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdHeight": 840001,
+        "createdTxIndex": 2,
+        "slotRanges": [
+          { "start": "0", "end": "9" },
+          { "start": "42", "end": "42" }
+        ]
+      }
+    ]
+  }
+  ```
+
 ## Error Responses
 
 - Non-existent or malformed resources return the status codes listed above. Unknown endpoints return `404` with:
@@ -167,4 +196,7 @@ curl -s http://127.0.0.1:8083/collections/850123:0
 
 # Fetch BRC-721 assets for a Bitcoin address
 curl -s http://127.0.0.1:8083/addresses/bcrt1q.../assets | jq
+
+# Fetch BRC-721 assets for a specific outpoint
+curl -s http://127.0.0.1:8083/utxos/<txid>/<vout>/assets | jq
 ```
