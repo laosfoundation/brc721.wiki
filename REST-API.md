@@ -141,7 +141,7 @@ Example response for the registered-owner case:
 
 ### `GET /utxos/{txid}/{vout}/assets`
 
-- Returns all indexed BRC-721 ownership ranges present in a specific outpoint.
+- Returns all indexed BRC-721 ownership ranges present in a specific outpoint, along with the UTXO creation height/tx index.
 - Responses:
   - `200 OK` with the payload shown below.
   - `400 Bad Request` if the txid or vout is malformed.
@@ -152,13 +152,13 @@ Example response for the registered-owner case:
   {
     "txid": "0000000000000000000000000000000000000000000000000000000000000000",
     "vout": 1,
+    "utxoHeight": 840001,
+    "utxoTxIndex": 2,
     "assets": [
       {
         "collectionId": "850123:0",
         "ownerH160": "0xdeadbeef00112233445566778899aabbccddeeff",
         "initOwnerH160": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "utxoHeight": 840001,
-        "utxoTxIndex": 2,
         "slotRanges": [
           { "start": "0", "end": "9" },
           { "start": "42", "end": "42" }
