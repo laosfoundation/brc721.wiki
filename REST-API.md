@@ -21,15 +21,18 @@
   ```json
   {
     "status": "ok",
-    "uptime_secs": 42
+    "uptimeSecs": 42
   }
   ```
-  `uptime_secs` counts seconds since the REST process started.
+  `uptimeSecs` counts seconds since the REST process started.
 
 ### `GET /state`
 
 - Reports the latest block the scanner persisted. If no blocks have been processed yet, `last` is null.
-- Response `200 OK`:
+- Responses:
+  - `200 OK` with the payload shown below.
+  - `500 Internal Server Error` if the underlying storage layer (SQLite) fails.
+- Example response:
   ```json
   {
     "last": {
@@ -42,7 +45,10 @@
 ### `GET /collections`
 
 - Lists every known collection, sorted by collection id.
-- Response `200 OK`:
+- Responses:
+  - `200 OK` with the payload shown below.
+  - `500 Internal Server Error` if the underlying storage layer (SQLite) fails.
+- Example response:
   ```json
   {
     "collections": [
@@ -78,6 +84,7 @@
   - `404 Not Found` when the collection does not exist in storage.
   - `500 Internal Server Error` if storage lookups fail.
 - `utxoHeight` and `utxoTxIndex` point to the block/tx that created the current ownership UTXO (not the original NFT mint).
+- `owner` is the address derived from the output script when available.
 
 Example response for the initial-owner case:
 
@@ -102,6 +109,7 @@ Example response for the registered-owner case:
   "tokenId": "1043755606923009056510026266671580063926660113753943375567",
   "ownershipStatus": "REGISTERED_OWNER",
   "ownerH160": "0xdeadbeef00112233445566778899aabbccddeeff",
+  "owner": "bcrt1q...",
   "txid": "0000000000000000000000000000000000000000000000000000000000000000",
   "vout": 1,
   "utxoHeight": 840001,
@@ -121,7 +129,7 @@ Example response for the registered-owner case:
   ```json
   {
     "address": "bcrt1q...",
-    "addressH160": "0x00112233445566778899aabbccddeeff00112233",
+    "ownerH160": "0x00112233445566778899aabbccddeeff00112233",
     "utxos": [
       {
         "collectionId": "850123:0",
@@ -141,7 +149,8 @@ Example response for the registered-owner case:
 
 ### `GET /utxos/{txid}/{vout}/assets`
 
-- Returns all indexed BRC-721 ownership ranges present in a specific outpoint, along with the UTXO creation height/tx index.
+- Returns all indexed BRC-721 ownership ranges present in a specific outpoint, along with the owner and UTXO creation height/tx index.
+- `owner` is the address derived from the output script when available.
 - Responses:
   - `200 OK` with the payload shown below.
   - `400 Bad Request` if the txid or vout is malformed.
@@ -152,12 +161,13 @@ Example response for the registered-owner case:
   {
     "txid": "0000000000000000000000000000000000000000000000000000000000000000",
     "vout": 1,
+    "ownerH160": "0xdeadbeef00112233445566778899aabbccddeeff",
+    "owner": "bcrt1q...",
     "utxoHeight": 840001,
     "utxoTxIndex": 2,
     "assets": [
       {
         "collectionId": "850123:0",
-        "ownerH160": "0xdeadbeef00112233445566778899aabbccddeeff",
         "initOwnerH160": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "slotRanges": [
           { "start": "0", "end": "9" },
@@ -170,7 +180,11 @@ Example response for the registered-owner case:
 
 ## Error Responses
 
-- Non-existent or malformed resources return the status codes listed above. Unknown endpoints return `404` with:
+- All `4xx`/`5xx` responses include a JSON payload with a short, human-readable message:
+  ```json
+  { "message": "invalid address" }
+  ```
+- Unknown endpoints return `404` with:
   ```json
   { "message": "endpoint not found" }
   ```
