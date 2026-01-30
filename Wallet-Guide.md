@@ -42,9 +42,9 @@
   ```
 - Register ownership:
   ```bash
-  brc721 tx register-ownership --collection-id <height:tx_index> --slots <ranges> [--fee-rate ...] [--passphrase ...]
+  brc721 tx register-ownership --collection-id <height:tx_index> --slots <ranges> [--init-owner <ADDR|ADDRESS_H160>] [--target-owner <ADDR|ADDRESS_H160>] [--fee-rate ...] [--passphrase ...]
   ```
-  The command creates an OP_RETURN output at vout=0 and an ownership output at vout=1 (546 sat), and may add a change output after that.
+  The command creates an OP_RETURN output at vout=0 and an ownership output at vout=1 (546 sat), and may add a change output after that. If you set `--init-owner`, the transaction's input0 must spend a non-NFT UTXO from that address (scanner DB required), and its `addressH160` becomes the initOwnerH160 for minted token ids. If you omit `--target-owner`, it defaults to `--init-owner`. If you omit both, the CLI uses a new wallet address.
 - Send NFTs via implicit transfer:
   ```bash
   brc721 tx send-assets <ADDRESS> \
