@@ -1,3 +1,5 @@
+# Configuration
+
 ## Configuration Sources
 
 brc721 resolves configuration in three layers, with later entries overriding earlier ones:

@@ -1,3 +1,5 @@
+# Architecture
+
 This page summarizes the moving parts that make brc721 work: how the daemon consumes Bitcoin Core data, processes protocol messages, persists state, and exposes wallet and HTTP surfaces. It focuses on responsibilities rather than implementation details.
 
 ## High-Level View

@@ -1,3 +1,5 @@
+# Wallet Guide
+
 ## Key Management Model
 
 - Generate a mnemonic: run `wallet generate --short` for 12 words or `wallet generate` for 24 words. The phrase is printed once. Write it down offline since the tool never stores it.
@@ -27,29 +29,31 @@
 - `wallet unload` - unload the watch-only wallet from Core (does not delete it).
 - `wallet assets [--json] [--asset-ids]` - list indexed (unspent) BRC-721 ownership ranges owned by this wallet (requires the scanner to have ingested the relevant blocks).
 
+For a deeper dive on info/load/unload behavior, see [Wallet lifecycle: info, load, unload](Wallet-Load-Unload-Info.md).
+
 ## Building Transactions
 
 - Receive funds: run `wallet address` whenever you need a fresh receiving address. Each call advances the index and is saved to disk, so addresses never repeat after restarts.
 - List revealed addresses: run `wallet addresses` to see every receive address the wallet has already handed out.
 - Send bitcoin:
   ```bash
-  brc721 tx send-amount <ADDRESS> --amount-sat <SATOSHI> [--fee-rate <BTC_PER_KVB>] [--passphrase <pass>]
+  brc721 tx send-amount <ADDRESS> --amount-sat <SATOSHI> [--fee-rate <FEE_RATE>] [--passphrase <pass>]
   ```
-  Fee rate is passed directly to Bitcoin Core as `fee_rate`, which expects BTC per kvB. If you prefer sat/vB, divide your desired value by 1000.
+  Fee rate is forwarded to Bitcoin Core via the `fee_rate` option on `walletcreatefundedpsbt`. Check `bitcoin-cli help walletcreatefundedpsbt` for the units your node expects. If it reports BTC/kvB, divide a sat/vB target by 1000.
 - Register a collection:
   ```bash
-  brc721 tx register-collection --evm-collection-address 0x... [--rebaseable] [--fee-rate ...] [--passphrase ...]
+  brc721 tx register-collection --evm-collection-address 0x... [--rebaseable] [--fee-rate <FEE_RATE>] [--passphrase ...]
   ```
 - Register ownership:
   ```bash
-  brc721 tx register-ownership --collection-id <height:tx_index> --slots <ranges> [--init-owner <ADDR|ADDRESS_H160>] [--target-owner <ADDR|ADDRESS_H160>] [--fee-rate ...] [--passphrase ...]
+  brc721 tx register-ownership --collection-id <height:tx_index> --slots <ranges> [--init-owner <ADDR|ADDRESS_H160>] [--target-owner <ADDR|ADDRESS_H160>] [--fee-rate <FEE_RATE>] [--passphrase ...]
   ```
   The command creates an OP_RETURN output at vout=0 and an ownership output at vout=1 (546 sat), and may add a change output after that. If you set `--init-owner`, the transaction's input0 must spend a non-NFT UTXO from that address (scanner DB required), and its `addressH160` becomes the initOwnerH160 for minted token ids. If you omit `--target-owner`, it defaults to `--init-owner`. If you omit both, the CLI uses a new wallet address.
 - Send NFTs via implicit transfer:
   ```bash
   brc721 tx send-assets <ADDRESS> \
     --outpoint <TXID:VOUT> [--outpoint <TXID:VOUT> ...] \
-    [--dust-sat 546] [--fee-rate ...] [--passphrase ...]
+    [--dust-sat 546] [--fee-rate <FEE_RATE>] [--passphrase ...]
   ```
   This spends ownership UTXOs without an OP_RETURN payload. Each input maps to one output to the target address (one output per outpoint).
 - Mix NFTs across outputs (explicit mapping):
@@ -58,7 +62,7 @@
     --outpoint <TXID:VOUT> [--outpoint <TXID:VOUT> ...] \
     --output <ADDR>:0..=0 \
     --output <ADDR>:complement \
-    [--dust-sat 546] [--fee-rate ...] [--passphrase ...]
+    [--dust-sat 546] [--fee-rate <FEE_RATE>] [--passphrase ...]
   ```
   Mix outputs must include exactly one complement output. Mix ranges are end-inclusive in the CLI (0..=0 means index 0 only).
   See [Mix Examples](Mix-Examples.md) for more patterns and edge cases.

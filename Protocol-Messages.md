@@ -1,3 +1,5 @@
+# Protocol Messages
+
 This page documents how brc721 instructions are serialized in Bitcoin transactions.
 
 ## OP_RETURN Envelope

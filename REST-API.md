@@ -1,8 +1,11 @@
+# REST API
+
 ## Overview
 
 - The REST service starts when you run brc721 with no subcommand (daemon mode). Wallet and tx subcommands do not start the API.
 - By default the server binds to `127.0.0.1:8083`. Override it with `--api-listen <host:port>` or by setting `BRC721_API_LISTEN`. Bind only to trusted interfaces unless you have a reverse proxy or firewall in front of it.
 - The API is implemented with Axum and currently exposes read-only endpoints for node health, sync progress, collections, ownership, and address assets.
+- Token IDs and slot range values are serialized as strings to avoid JSON integer precision loss.
 
 ## Authentication
 

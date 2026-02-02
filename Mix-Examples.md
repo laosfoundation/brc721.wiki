@@ -11,6 +11,7 @@ This page shows practical mix transactions for BRC-721. Mix transfers explicitly
 - To merge everything into one UTXO, use a single `--output <ADDR>:complement` and no explicit ranges.
 - Ownership inputs must come first in the transaction; additional non-ownership inputs may follow to fund fees (the indexer ignores them).
 - Input order defines index order. Within each input, token order follows the stored range order for that ownership UTXO.
+- Fee rate uses the same units as Bitcoin Core's `walletcreatefundedpsbt` `fee_rate` option (see [Wallet Guide](Wallet-Guide.md)).
 
 ## How to Decide Index Ranges
 
@@ -33,7 +34,7 @@ brc721 tx mix \
   --output <RECIPIENT_ADDR>:0..=0 \
   --output <CHANGE_ADDR>:complement \
   --dust-sat 546 \
-  --fee-rate 10
+  --fee-rate <FEE_RATE>
 ```
 
 - Index 0 goes to the recipient.
@@ -49,7 +50,7 @@ brc721 tx mix \
   --outpoint <TXID2:VOUT2> \
   --output <DEST_ADDR>:complement \
   --dust-sat 546 \
-  --fee-rate 10
+  --fee-rate <FEE_RATE>
 ```
 
 - All indices go to the single complement output.
@@ -65,7 +66,7 @@ brc721 tx mix \
   --output <ADDR_A>:0..=1 \
   --output <ADDR_B>:complement \
   --dust-sat 546 \
-  --fee-rate 10
+  --fee-rate <FEE_RATE>
 ```
 
 - Indices 0 and 1 go to `ADDR_A`.
@@ -82,7 +83,7 @@ brc721 tx mix \
   --output <ADDR_X>:1..=3 \
   --output <ADDR_Y>:complement \
   --dust-sat 546 \
-  --fee-rate 10
+  --fee-rate <FEE_RATE>
 ```
 
 - Indices 1,2,3 go to `ADDR_X`.
@@ -99,7 +100,7 @@ brc721 tx mix \
   --output <ADDR_2>:2..=4 \
   --output <ADDR_3>:complement \
   --dust-sat 546 \
-  --fee-rate 10
+  --fee-rate <FEE_RATE>
 ```
 
 - `ADDR_1` receives indices 0-1.
