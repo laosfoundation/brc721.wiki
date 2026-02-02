@@ -11,7 +11,7 @@ This page shows practical mix transactions for BRC-721. Mix transfers explicitly
 - To merge everything into one UTXO, use a single `--output <ADDR>:complement` and no explicit ranges.
 - Ownership inputs must come first in the transaction; additional non-ownership inputs may follow to fund fees (the indexer ignores them).
 - Input order defines index order. Within each input, token order follows the stored range order for that ownership UTXO.
-- Fee rate uses the same units as Bitcoin Core's `walletcreatefundedpsbt` `fee_rate` option (see [Wallet Guide](Wallet-Guide.md)).
+- Fee rate uses the same units as Bitcoin Core's `walletcreatefundedpsbt` `fee_rate` option (see [Wallet Guide](Wallet-Guide)).
 
 ## How to Decide Index Ranges
 

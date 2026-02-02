@@ -4,14 +4,14 @@ Welcome! This wiki covers the docs you need to run and operate the brc721 daemon
 
 ## Start Here
 
-- [Getting Started](Getting-Started.md)
-- [Configuration](Configuration.md)
-- [Wallet Guide](Wallet-Guide.md)
-- [Wallet lifecycle: info, load, unload](Wallet-Load-Unload-Info.md)
-- [REST API](REST-API.md)
-- [Protocol Messages](Protocol-Messages.md)
-- [Mix Examples](Mix-Examples.md)
-- [Architecture](Architecture.md)
+- [Getting Started](Getting-Started)
+- [Configuration](Configuration)
+- [Wallet Guide](Wallet-Guide)
+- [Wallet lifecycle: info, load, unload](Wallet-Load-Unload-Info)
+- [REST API](REST-API)
+- [Protocol Messages](Protocol-Messages)
+- [Mix Examples](Mix-Examples)
+- [Architecture](Architecture)
 
 ## Project Status
 

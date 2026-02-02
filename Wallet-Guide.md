@@ -29,7 +29,7 @@
 - `wallet unload` - unload the watch-only wallet from Core (does not delete it).
 - `wallet assets [--json] [--asset-ids]` - list indexed (unspent) BRC-721 ownership ranges owned by this wallet (requires the scanner to have ingested the relevant blocks).
 
-For a deeper dive on info/load/unload behavior, see [Wallet lifecycle: info, load, unload](Wallet-Load-Unload-Info.md).
+For a deeper dive on info/load/unload behavior, see [Wallet lifecycle: info, load, unload](Wallet-Load-Unload-Info).
 
 ## Building Transactions
 
@@ -65,7 +65,7 @@ For a deeper dive on info/load/unload behavior, see [Wallet lifecycle: info, loa
     [--dust-sat 546] [--fee-rate <FEE_RATE>] [--passphrase ...]
   ```
   Mix outputs must include exactly one complement output. Mix ranges are end-inclusive in the CLI (0..=0 means index 0 only).
-  See [Mix Examples](Mix-Examples.md) for more patterns and edge cases.
+  See [Mix Examples](Mix-Examples) for more patterns and edge cases.
 
 All sending commands print the transaction id after broadcast.
 

@@ -68,4 +68,4 @@ This guide shows the fastest way to run brc721 against Bitcoin mainnet. Regtest/
 
 - Initialize a wallet with `brc721 wallet init`.
 - Register collections or ownership, or send assets using the tx commands.
-- See [Wallet Guide](Wallet-Guide.md) and [Protocol Messages](Protocol-Messages.md) for details.
+- See [Wallet Guide](Wallet-Guide) and [Protocol Messages](Protocol-Messages) for details.

@@ -145,4 +145,4 @@ brc721 tx mix \
 ```
 
 In this example, indices 0 and 1 (and any remaining indices after 3) go to the complement output.
-See [Mix Examples](Mix-Examples.md) for more patterns.
+See [Mix Examples](Mix-Examples) for more patterns.
